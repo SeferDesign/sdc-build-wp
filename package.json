@@ -38,7 +38,6 @@
 		".stylelintrc.json",
 		".prettierrc.json",
 		".php-cs-fixer.dist.php",
-		".phpcs.xml",
 		"composer.json",
 		"docs/",
 		".agents/"
@@ -62,7 +61,6 @@
 		"postcss-sort-media-queries": "^6.7.1",
 		"prettier": "^3.9.10",
 		"react": "^19.3.1",
-		"react-dom": "^19.3.1",
 		"sass": "^1.107.1",
 		"sharp": "^0.35.5",
 		"stylelint": "^17.16.0",

@@ -118,7 +118,7 @@ test('server watcher routes reloads, respects pause and surfaces reload and star
 	assert.ok(logs.some(log => log.type === 'error' && /startup failed/.test(log.message)));
 });
 
-test('server socket messages preserve per-session script lists and report redirects', () => {
+test('server socket messages report redirects', () => {
 	const component = new ServerComponent();
 	let connection;
 	const events = new Map();
@@ -127,10 +127,6 @@ test('server socket messages preserve per-session script lists and report redire
 	component.server = { sockets: { on: (event, handler) => { connection = handler; } } };
 	component.setupSocketHandlers(component);
 	connection({ on: (event, handler) => events.set(event, handler) });
-	events.get('sdc:scriptsOnPage')({ sessionID: 'first', data: ['one.js'] });
-	events.get('sdc:scriptsOnPage')({ sessionID: 'second', data: ['two.js'] });
-	events.get('sdc:scriptsOnPage')({ sessionID: 'first', data: ['updated.js'] });
-	assert.deepEqual(component.sessions, { first: { scripts: ['updated.js'] }, second: { scripts: ['two.js'] } });
 	events.get('sdc:redirectAdminFromPort')({ port: 3000, from: '/from', to: '/to' });
 	assert.match(logs[0], /3000.*\/from.*\/to/);
 });

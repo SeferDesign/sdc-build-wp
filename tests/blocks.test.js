@@ -44,10 +44,10 @@ test('block dependency maps include shared JS and Sass dependencies and remove s
 	await component.rebuildDependencyMap();
 	assert.deepEqual(component.getAffectedBlocks(shared), new Set([first, second]));
 	assert.deepEqual(component.getAffectedBlocks(sass), new Set([first, second]));
-	assert.ok(component.dependencyMap.get(first).includes(path.join(first, 'src/block.json')));
-	component.setBlockDependencies(first, []);
+	assert.ok(component.dependencyGraph.get(first).includes(path.join(first, 'src/block.json')));
+	component.setDependencyEntry(first, []);
 	assert.deepEqual(component.getAffectedBlocks(shared), new Set([second]));
-	component.clearBlockDependencies(second);
+	component.clearDependencyEntry(second);
 	assert.deepEqual(component.getAffectedBlocks(shared), new Set());
 	assert.equal(await component.getCurrentFileHash(path.join(root, 'absent')), null);
 	assert.match(await component.getCurrentFileHash(shared), /^[a-f0-9]{64}$/);

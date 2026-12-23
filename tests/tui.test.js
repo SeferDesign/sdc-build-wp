@@ -4,7 +4,7 @@ import { PassThrough } from 'node:stream';
 import React from 'react';
 import { render, useFocusManager } from 'ink';
 import project, { keypressListen } from '../lib/project.js';
-import { TUI, TUIRoot } from '../lib/tui.js';
+import { TUI, TUIRoot, MAX_LOG_HISTORY } from '../lib/tui.js';
 import tui from '../lib/tui.js';
 import BaseComponent from '../lib/components/base.js';
 import { promises as fs } from 'node:fs';
@@ -790,4 +790,14 @@ test('watch commands ignore modifiers and pause/resume using parsed Ink keys', a
 	assert.equal(project.isRunning, false);
 	await tui.commandHandler('p', {});
 	assert.equal(project.isRunning, true);
+});
+
+test('log history keeps only the newest entries', t => {
+	t.mock.method(console, 'log', () => {});
+	const dashboard = new TUI();
+	for (let index = 0; index < MAX_LOG_HISTORY + 5; index++) { dashboard.log(`line ${index}`); }
+	const lines = dashboard.getFilteredLogHistory();
+	assert.equal(lines.length, MAX_LOG_HISTORY);
+	assert.equal(lines[0].message, 'line 5');
+	assert.equal(dashboard.getLogHistory().split('\n').length, MAX_LOG_HISTORY);
 });
