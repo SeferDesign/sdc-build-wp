@@ -5,9 +5,15 @@ sdc-build-wp --watch                        # build and watch
 sdc-build-wp --watch --builds=style,scripts # limit the components
 ```
 
-Watch mode rebuilds on change, reloads the browser through the BrowserSync dev server, and tails the PHP error log.
+Watch mode rebuilds on change, reloads the browser through the BrowserSync dev server, and tails the PHP error log. CSS is swapped in without a reload, unless the page has no `<link>` for that stylesheet (for example, inlined critical CSS).
 
 PHP saves automatically fix formatting without logging coding-standard violations. PHP syntax errors are still logged and prevent formatting and reload.
+
+## Hot markup updates
+
+PHP, HTML and inlined CSS changes are patched into the open page without reloading it. Set `browsersync.hotMarkup` to `false` to reload instead. Only what changed in the server's HTML is applied, so changes made by scripts stay. The page still reloads when a script changes, when a change cannot be placed, in `wp-admin`, and on URLs that act when requested (`add-to-cart`, `remove_item`, `undo_item`, `action`, `_wpnonce`).
+
+Scripts do not run again on patched markup. Listen for the `sdc:hot-update` event on `document` to reinitialize widgets. Each page load requests the page twice more: once to compare against, and once to learn which values change on every request. Changes to `<meta>` tags and Query Monitor's panel are ignored.
 
 ## Keyboard commands
 
