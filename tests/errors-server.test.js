@@ -93,6 +93,9 @@ test('the dev server is configured from the project and starts without crashing 
 	await component.init();
 	assert.ok(component.watchedFiles.includes('**/*.php'), 'PHP changes reload the page when the PHP component is disabled');
 	assert.match(project.pageScript, /redirectAdminFromPort/);
+	const isIgnored = file => component.ignoredFiles.some(pattern => path.matchesGlob(file, pattern));
+	assert.ok(isIgnored('.sdc-build-wp/cache/manifest.json'), 'cache writes must not reload the page');
+	assert.ok(component.watchedFiles.includes('blocks/*/build/**/*'), 'block builds reach the browser');
 
 	let captured;
 	let sockets = 0;

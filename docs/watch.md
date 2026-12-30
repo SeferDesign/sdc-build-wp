@@ -5,7 +5,7 @@ sdc-build-wp --watch                        # build and watch
 sdc-build-wp --watch --builds=style,scripts # limit the components
 ```
 
-Watch mode rebuilds on change, reloads the browser through the BrowserSync dev server, and tails the PHP error log.
+Watch mode rebuilds on change, reloads the browser through the BrowserSync dev server, and tails the PHP error log. CSS is swapped in without a reload, unless the page has no `<link>` for that stylesheet (for example, inlined critical CSS).
 
 PHP saves automatically fix formatting without logging coding-standard violations. PHP syntax errors are still logged and prevent formatting and reload.
 
