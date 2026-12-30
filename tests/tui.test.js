@@ -5,13 +5,16 @@ import React from 'react';
 import { render, useFocusManager } from 'ink';
 import project, { keypressListen } from '../lib/project.js';
 import { TUI, TUIRoot, MAX_LOG_HISTORY } from '../lib/tui.js';
-import tui from '../lib/tui.js';
+import tui, { loadInk } from '../lib/tui.js';
 import BaseComponent from '../lib/components/base.js';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { validateCreation, getCreationDestination } from '../lib/creation.js';
+
+// The CLI loads Ink before opening the interface.
+await loadInk();
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 80));
 

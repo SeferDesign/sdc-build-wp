@@ -32,6 +32,10 @@ While watch is enabled, use the following keyboard commands to control the build
 
 `n` scaffolds a **Block**, **Pattern** or **Style variation** from a template; names must contain letters or numbers and cannot collide with an existing file.
 
+## Status
+
+Watch mode publishes each result to `.sdc-build-wp/status.json`, read with [`sdc-build-wp status`](agents.md#watch-status).
+
 ## Signals
 
 `SIGINT`, `SIGTERM` and `SIGHUP` (for example a closed terminal, `kill`, or a process supervisor) all stop watchers, flush the cache manifest and restore the terminal before exiting. `SIGTERM` and `SIGHUP` exit with the conventional status `143` and `129`; a second signal exits immediately, and a shutdown that hangs is cut off after five seconds.
