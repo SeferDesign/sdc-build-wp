@@ -747,6 +747,20 @@ test('duplicate creation keeps the name editable and previews the corrected dest
 	assert.equal(getFocus(), 'logs');
 });
 
+test('opening and closing a prompt redraws in the same tick', async () => {
+	const dashboard = new TUI();
+	dashboard.isInitialized = true;
+	const drawn = [];
+	dashboard.app = { rerender: () => drawn.push(dashboard._activePrompt?.type ?? null) };
+	const menu = dashboard.showMenu(['Block'], 'Create:');
+	assert.deepEqual(drawn, ['menu']);
+	dashboard.handlePromptInput('', { escape: true });
+	assert.deepEqual(drawn, ['menu', null]);
+	assert.equal(await menu, null);
+	dashboard.showInfo();
+	assert.equal(drawn.at(-1), 'info');
+});
+
 test('queued renders are safe after destruction and plain-output init stays inactive', async () => {
 	const dashboard = new TUI();
 	if (!process.stdin.isTTY || !process.stdout.isTTY) {
