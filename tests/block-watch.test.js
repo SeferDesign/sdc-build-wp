@@ -27,6 +27,8 @@ async function setup(t) {
 }
 
 async function start(component) {
+	// macOS can report files written just before watching as new changes, which would start extra builds.
+	await new Promise(resolve => setTimeout(resolve, 500));
 	component.watch();
 	await once(component.watcher, 'ready');
 	await new Promise(resolve => setTimeout(resolve, 300));
