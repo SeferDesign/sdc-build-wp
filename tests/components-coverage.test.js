@@ -214,7 +214,7 @@ test('warn mode checks syntax only, reloads the page and reports syntax errors',
 	const logs = [];
 	component.log = (type, message) => logs.push({ type, message });
 	let reloads = 0;
-	component.project = { ...project, path: root, components: { server: { server: { reload: () => { reloads++; } } } } };
+	component.project = { ...project, path: root, components: { server: { markupChanged: () => { reloads++; } } } };
 	await component.build(good, { lintType: 'warn' });
 	assert.equal(await fs.readFile(good, 'utf8'), '<?php   echo   1;\n', 'warn mode never rewrites the file');
 	assert.equal(reloads, 1);
@@ -361,7 +361,7 @@ test('formatting every HTML file reports a count and reloads the page', async t 
 	const logs = [];
 	component.log = (type, message) => logs.push({ type, message });
 	let reloads = 0;
-	component.project = { ...project, path: root, components: { server: { server: { reload: () => { reloads++; } } } } };
+	component.project = { ...project, path: root, components: { server: { markupChanged: () => { reloads++; } } } };
 	component.globs = files;
 	await component.build();
 	assert.equal(reloads, 1);

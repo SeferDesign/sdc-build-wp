@@ -95,6 +95,7 @@ test('the dev server is configured from the project and starts without crashing 
 	assert.match(project.pageScript, /redirectAdminFromPort/);
 	const isIgnored = file => component.ignoredFiles.some(pattern => path.matchesGlob(file, pattern));
 	assert.ok(isIgnored('.sdc-build-wp/cache/manifest.json'), 'cache writes must not reload the page');
+	assert.ok(isIgnored('blocks/example/build/index.asset.php'), 'style-only block builds must not reload the page');
 	assert.ok(component.watchedFiles.includes('blocks/*/build/**/*'), 'block builds reach the browser');
 
 	let captured;
@@ -182,4 +183,35 @@ test('server URLs are logged to the console or handed to the TUI', async t => {
 	component.usedOptions = { urls: { local: 'http://localhost:3000' } };
 	component.logURLs();
 	assert.deepEqual(setURLs.mock.calls[1].arguments, ['http://localhost:3000', '']);
+});
+
+test('markup changes patch the page unless hotMarkup is off', async t => {
+	await withProject(t, { config: { browsersync: { hotMarkup: false } } });
+	const component = new ServerComponent();
+	const sent = [];
+	component.server = { reload: () => sent.push('reload'), sockets: { emit: name => sent.push(name) } };
+	component.markupChanged();
+	assert.deepEqual(sent, ['reload']);
+
+	project.config = { php: { enabled: true } };
+	await component.init();
+	assert.match(project.pageScript, /sdcHotMarkup/);
+	component.markupChanged();
+	component.markupChanged();
+	await waitFor(() => sent.length > 1, 'markup event');
+	await new Promise(resolve => setTimeout(resolve, 200));
+	assert.deepEqual(sent, ['reload', 'sdc:markup']);
+});
+
+test('build outputs rewritten with the same content are not sent to the browser', async t => {
+	const root = await withProject(t, { config: {} });
+	const file = 'blocks/example/build/index.js';
+	await fs.mkdir(path.join(root, path.dirname(file)), { recursive: true });
+	await fs.writeFile(path.join(root, file), 'one');
+	const component = new ServerComponent();
+	component.recordOutputs();
+	assert.equal(component.isUnchangedOutput(file), true);
+	await fs.writeFile(path.join(root, file), 'two');
+	assert.equal(component.isUnchangedOutput(file), false);
+	assert.equal(component.isUnchangedOutput('template.php'), false);
 });

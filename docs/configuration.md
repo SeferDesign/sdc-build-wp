@@ -17,7 +17,7 @@ In watch mode, saving `config.json` reloads it and restarts the build. An invali
 | `formatOnly` | `{ "style": true, "scripts": true }` formats and lints those files without building them. |
 | `php.enabled` | Whether the PHP component formats PHP (default `true`). When `false`, the dev server reloads on PHP changes instead. |
 | `errorLogPath` | PHP error log to tail in watch mode. |
-| `port`, `browsersync` | Dev server port and BrowserSync options: `localProxyURL`, `watchEvents`, `open`, `tunnel`, `location`. |
+| `port`, `browsersync` | Dev server port and BrowserSync options: `localProxyURL`, `watchEvents`, `open`, `tunnel`, `location`, `hotMarkup`. |
 | `wordpressVersionCommand`, `validation` | WordPress detection and validation behavior; see [Validation](validation.md). |
 | `blocks.timeout` | Per-block compile limit in seconds; see [Blocks](blocks.md). |
 | `buildConcurrency` | Parallelism caps; see below. |
