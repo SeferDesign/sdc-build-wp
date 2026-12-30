@@ -5,13 +5,16 @@ import React from 'react';
 import { render, useFocusManager } from 'ink';
 import project, { keypressListen } from '../lib/project.js';
 import { TUI, TUIRoot, MAX_LOG_HISTORY } from '../lib/tui.js';
-import tui from '../lib/tui.js';
+import tui, { loadInk } from '../lib/tui.js';
 import BaseComponent from '../lib/components/base.js';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { validateCreation, getCreationDestination } from '../lib/creation.js';
+
+// The CLI loads Ink before opening the interface.
+await loadInk();
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 80));
 
@@ -742,6 +745,20 @@ test('duplicate creation keeps the name editable and previews the corrected dest
 	await settle();
 	assert.deepEqual(await creation, { type: 'Block', name: 'Existing New' });
 	assert.equal(getFocus(), 'logs');
+});
+
+test('opening and closing a prompt redraws in the same tick', async () => {
+	const dashboard = new TUI();
+	dashboard.isInitialized = true;
+	const drawn = [];
+	dashboard.app = { rerender: () => drawn.push(dashboard._activePrompt?.type ?? null) };
+	const menu = dashboard.showMenu(['Block'], 'Create:');
+	assert.deepEqual(drawn, ['menu']);
+	dashboard.handlePromptInput('', { escape: true });
+	assert.deepEqual(drawn, ['menu', null]);
+	assert.equal(await menu, null);
+	dashboard.showInfo();
+	assert.equal(drawn.at(-1), 'info');
 });
 
 test('queued renders are safe after destruction and plain-output init stays inactive', async () => {

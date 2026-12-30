@@ -16,6 +16,7 @@ Implies `--production` and makes the run safe for pipelines:
 
 - Style and script lint only check, never rewriting sources.
 - Lint issues that would have been auto-fixed, and any other warning, exit with status `1`. An undetectable WordPress version is one such warning; resolve it with `--skip-validation` or `wordpressVersionCommand` (see [Validation](validation.md)).
+- PHP syntax and formatting and HTML formatting are checked; normal one-shot builds leave these to watch mode. `php.enabled: false` skips PHP formatting only.
 - Unfixable Stylelint errors fail every one-shot build, matching script lint errors.
 
 `--ci` and `--json` run a single build and cannot be combined with `--watch`.
@@ -25,10 +26,10 @@ Implies `--production` and makes the run safe for pipelines:
 Keeps stdout for one JSON document and writes all log output to stderr:
 
 ```json
-{ "success": true, "version": "5.13.0", "durationMs": 1840, "components": ["cache", "style", "scripts"], "errors": [], "warnings": [] }
+{ "success": true, "version": "5.13.0", "durationMs": 1840, "components": ["cache", "style", "scripts"], "errors": [], "warnings": [], "problems": [], "changed": [] }
 ```
 
-`errors` and `warnings` list `{ "component", "message" }` objects without terminal colors. A summary is also printed when validation aborts the build.
+`errors` and `warnings` list `{ "component", "message" }` objects without terminal colors. `problems` locates each one (`component`, `severity`, `file`, `line`, `column`, `rule`, `message`), and `changed` lists sources the build rewrote. To check without building, see [`check`](agents.md#check). A summary is also printed when validation aborts the build.
 
 ## Exit codes
 

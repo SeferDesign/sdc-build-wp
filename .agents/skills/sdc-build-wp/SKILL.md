@@ -11,8 +11,15 @@ project. The project uses the sdc-build-wp build system.
 ## Build system
 
 - sdc-build-wp handles formatting, linting, compilation, and minification.
-  Assume no additional building or processing is needed if the user already
-  has watch mode running; do not run separate formatters or bundlers.
+  Do not run separate formatters or bundlers.
+- After editing, run `sdc-build-wp status --wait --json`. Exit `0` means watch
+  mode built your changes; `1` means fix the listed `problems`. Exit `2` means
+  there is no result (watch is not running): run
+  `sdc-build-wp check --json <files you edited>` instead. `check` changes no
+  source files.
+- Files listed in `changed` were rewritten by the build; read them again before
+  editing them.
+- Use `npx sdc-build-wp` if the command is not on your `PATH`.
 - Edit source files only: SCSS/CSS in `_src/style/`, JS/TS in `_src/scripts/`,
   images in `_src/images/`, fonts in `_src/fonts/`. Never edit `dist/` or
   block `build/` directories; they are regenerated.
@@ -70,7 +77,7 @@ project. The project uses the sdc-build-wp build system.
   before writing code; match the project's established conventions.
 - Be concise in output but thorough in reasoning.
 - Prefer editing over rewriting whole files.
-- Do not re-read files you have already read.
+- Do not re-read files you have already read, unless the build rewrote them.
 - Test your code before declaring done.
 - No sycophantic openers or closing fluff.
 - Keep solutions simple and direct. No over-engineering.
