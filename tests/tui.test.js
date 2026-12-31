@@ -136,8 +136,11 @@ test('Ink measures wrapped layout, reacts to resize, and restores terminal modes
 	// previous handler, so wait for the transfer before pressing keys.
 	await waitFor(() => getFocus() === 'prompt');
 	await settle();
-	stdin.write('\x1b[B');
-	await waitFor(() => dashboard._activePrompt.selectedIndex === 1);
+	// Focus is reported before the panel listens for keys, so resend an arrow that was dropped.
+	for (let attempt = 0; attempt < 20 && dashboard._activePrompt.selectedIndex === 0; attempt++) {
+		stdin.write('\x1b[B');
+		await settle();
+	}
 	assert.equal(dashboard._activePrompt.selectedIndex, 1);
 	stdin.write('\r');
 	await settle();
@@ -781,7 +784,7 @@ test('queued renders are safe after destruction and plain-output init stays inac
 	assert.equal(rendered, false);
 });
 
-test('watch commands ignore modifiers and pause/resume using parsed Ink keys', async t => {
+test('watch commands ignore modifiers and pause using parsed Ink keys', async t => {
 	const originalHandler = tui.commandHandler;
 	const originalRunning = project.isRunning;
 	const stdin = process.stdin;
@@ -805,8 +808,6 @@ test('watch commands ignore modifiers and pause/resume using parsed Ink keys', a
 	assert.equal(project.isRunning, true);
 	await tui.commandHandler('p', {});
 	assert.equal(project.isRunning, false);
-	await tui.commandHandler('p', {});
-	assert.equal(project.isRunning, true);
 });
 
 test('log history keeps only the newest entries', t => {

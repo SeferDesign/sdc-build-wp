@@ -1,8 +1,10 @@
 import { defineConfig } from 'eslint/config';
 import stylistic from '@stylistic/eslint-plugin';
+import typescriptParser from '@typescript-eslint/parser';
 
 export default defineConfig([
 	{
+		files: ['**/*.{js,mjs,cjs,jsx,ts,tsx}'],
 		plugins: {
 			'@stylistic': stylistic
 		},
@@ -26,6 +28,12 @@ export default defineConfig([
 			],
 			'no-var': 1,
 			'@stylistic/quotes': [1, 'single']
+		}
+	},
+	{
+		files: ['**/*.{ts,tsx}'],
+		languageOptions: {
+			parser: typescriptParser
 		}
 	}
 ]);

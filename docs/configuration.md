@@ -46,4 +46,4 @@ Optional concurrency caps keep expensive builds parallel without oversubscribing
 
 ## Legacy settings
 
-Older projects kept these settings under an `sdc` key in `package.json`. The next build migrates them into `.sdc-build-wp/config.json` and removes the key.
+Older projects kept these settings under an `sdc` key in `package.json`. The next build migrates them into `.sdc-build-wp/config.json` and removes the key, unless that file already exists. `check` reads them without migrating.

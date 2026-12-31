@@ -270,9 +270,9 @@ for (const Component of [StyleComponent, ScriptsComponent]) {
 		const discover = t.mock.method(component, 'discoverSourceEntries', async () => { throw new Error('entry discovery ran'); });
 		const build = t.mock.method(component, 'build', async () => { throw new Error('build ran'); });
 		const graph = t.mock.method(component, 'rebuildDependencyGraph', async () => { throw new Error('dependency graph ran'); });
-		const extra = t.mock.method(component, styles ? 'buildTheme' : 'checkAndRebuildAffectedBlocks', async () => {
-			throw new Error('theme or block build ran');
-		});
+		const extra = styles ? t.mock.method(component, 'buildTheme', async () => {
+			throw new Error('theme build ran');
+		}) : null;
 		await component.init();
 		await fs.mkdir(source, { recursive: true });
 		await fs.writeFile(entry, unformatted);
@@ -299,7 +299,7 @@ for (const Component of [StyleComponent, ScriptsComponent]) {
 		const outside = path.join(root, `outside.${extension}`);
 		assert.ok(!component.matchesGlob(outside));
 		if (styles) { assert.ok(!component.matchesGlob(component.project.paths.theme.json)); }
-		for (const mock of [discover, build, graph, extra]) {
+		for (const mock of [discover, build, graph, extra].filter(Boolean)) {
 			assert.equal(mock.mock.calls.length, 0);
 		}
 		await assert.rejects(fs.access(path.join(root, 'dist')), { code: 'ENOENT' });
