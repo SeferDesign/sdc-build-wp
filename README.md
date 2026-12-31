@@ -13,6 +13,7 @@ sdc-build-wp --watch --builds=style,scripts    # comma-separated list of compone
 sdc-build-wp --ci                              # strict production build for pipelines
 sdc-build-wp check --json                      # report problems, changing nothing
 sdc-build-wp status --wait                     # did watch mode build the latest save?
+sdc-build-wp verify                            # watch mode's result, or check without it
 sdc-build-wp doctor                            # diagnose the local setup
 sdc-build-wp --help
 ```
@@ -60,5 +61,5 @@ Settings go in `.sdc-build-wp/config.json`; the schema gives editor autocomplete
 | [Production and CI builds](docs/ci.md) | `--production`, `--ci`, `--json`, exit codes |
 | [Blocks](docs/blocks.md) | The block build pipeline and timeout |
 | [WordPress validation](docs/validation.md) | Version detection, schemas, relaxing validation |
-| [AI agents](docs/agents.md) | `check`, `status` and the packaged agent skill |
+| [AI agents](docs/agents.md) | `check`, `status`, `verify` and the packaged agent skill |
 | [Developing and releasing](docs/contributing.md) | Local development, tests, releases |

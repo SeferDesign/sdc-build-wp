@@ -134,3 +134,95 @@ test('status options are rejected elsewhere', async t => {
 	assert.equal(code, 1);
 	assert.match(output, /can only be used with status/);
 });
+
+test('PHP errors logged after a build reach status until the next build', { timeout: 30000 }, async t => {
+	const root = await makeTheme(t);
+	await writeConfig(root, { errorLogPath: 'debug.log', php: { enabled: false } });
+	const source = '_src/style/main.scss';
+	await startWatch(t, root, ['--builds=style,errors', '--skip-validation']);
+	assert.equal((await run(root, ['status', '--wait'])).code, 0);
+	const status = async expected => {
+		const deadline = Date.now() + 10000;
+		while (true) {
+			const result = await json(root, ['status']);
+			if (result.data.runtime.length === expected || Date.now() > deadline) { return result; }
+			await new Promise(resolve => setTimeout(resolve, 100));
+		}
+	};
+
+	const log = path.join(root, 'debug.log');
+	await new Promise(resolve => setTimeout(resolve, 500));
+	await fs.appendFile(log, '[31-Dec-2026 02:00:00 UTC] PHP Warning:  careful\n[31-Dec-2026 02:00:00 UTC] PHP Stack trace:\n');
+	const warned = await status(1);
+	assert.equal(warned.code, 0, warned.output);
+	await fs.appendFile(log, '[31-Dec-2026 02:00:01 UTC] PHP Fatal error:  boom\n');
+	const failed = await status(2);
+	assert.equal(failed.code, 1, failed.output);
+	assert.deepEqual(failed.data.runtime.map(entry => entry.severity), ['warning', 'error']);
+	assert.match((await run(root, ['status'])).output, /PHP errors since the last build[\s\S]*boom/);
+
+	await write(root, source, `${await read(root, source)}\n`);
+	const rebuilt = await json(root, ['status', '--wait']);
+	assert.equal(rebuilt.code, 0, rebuilt.output);
+	assert.deepEqual(rebuilt.data.runtime, []);
+});
+
+test('check --fix rewrites only the named files', async t => {
+	const root = await makeTheme(t);
+	await writeConfig(root, { php: { enabled: true } });
+	const php = '<?php\nif(true){\n    echo 1;\n}\n';
+	await write(root, 'messy.php', php);
+	await write(root, 'other.php', php);
+	await write(root, 'vendor/pkg/file.php', php);
+	await write(root, 'page.html', '<div><p>x</p>\n</div>\n');
+	await write(root, '_src/scripts/main.js', 'var y = "a";\nconsole.log(y);\n');
+	const { code, data } = await json(root, ['check', '--fix', '--skip-validation', 'messy.php', 'vendor/pkg/file.php', 'page.html', '_src/scripts/main.js']);
+	assert.equal(code, 0, JSON.stringify(data));
+	assert.deepEqual(data.changed, ['messy.php', 'page.html', '_src/scripts/main.js']);
+	assert.equal(find(data.problems, 'messy.php', 'php-cs-fixer'), undefined);
+	assert.equal(await read(root, 'other.php'), php);
+	assert.equal(await read(root, 'vendor/pkg/file.php'), php);
+	assert.match(await read(root, '_src/scripts/main.js'), /let y = 'a';/);
+	assert.equal((await run(root, ['check', '--fix'])).code, 1);
+});
+
+test('check resolves block imports, including those of a changed shared file', async t => {
+	const root = await makeTheme(t);
+	await write(root, 'blocks/fixture/src/style.scss', '');
+	await write(root, '_src/scripts/shared.js', 'export const label = 1;\n');
+	await write(root, 'blocks/fixture/src/index.js', "import { registerBlockType } from '@wordpress/blocks';\nimport './style.scss';\nimport { label } from '../../../_src/scripts/shared.js';\nregisterBlockType('a/b', { title: label });\n");
+	const check = files => json(root, ['check', '--builds=blocks', '--skip-validation', ...files]);
+	const clean = await check([]);
+	assert.equal(clean.code, 0, clean.output);
+
+	await write(root, '_src/scripts/shared.js', 'export const renamed = 1;\n');
+	const renamed = await check(['_src/scripts/shared.js']);
+	assert.equal(renamed.code, 1, renamed.output);
+	assert.match(renamed.data.problems[0].message, /label/);
+
+	await write(root, 'blocks/fixture/src/index.js', "import './missing.js';\nimport '../../../_src/scripts/shared';\n");
+	const broken = await check([]);
+	assert.equal(broken.code, 1, broken.output);
+	assert.match(broken.output, /missing\.js/);
+	assert.match(broken.output, /full file name/);
+});
+
+test('verify uses watch mode when it is running and check when it is not', { timeout: 30000 }, async t => {
+	const root = await makeTheme(t);
+	await write(root, 'broken.php', '<?php function (\n');
+	const stopped = await json(root, ['verify', '--skip-validation', '_src/style/main.scss']);
+	assert.equal(stopped.code, 0, stopped.output);
+	assert.equal(stopped.data.source, 'check');
+	assert.equal(stopped.data.watch, 'stopped');
+
+	await startWatch(t, root, ['--builds=style', '--skip-validation']);
+	const watched = await json(root, ['verify', '--builds=style', '_src/style/main.scss']);
+	assert.equal(watched.code, 0, watched.output);
+	assert.equal(watched.data.source, 'watch');
+
+	// This watch session does not cover PHP, so verify checks it.
+	const partial = await json(root, ['verify', 'broken.php']);
+	assert.equal(partial.code, 1, partial.output);
+	assert.equal(partial.data.source, 'watch');
+	assert.ok(find(partial.data.problems, 'broken.php', 'php-syntax'));
+});

@@ -1,14 +1,24 @@
 # AI agents
 
+## Verify
+
+```sh
+sdc-build-wp verify                                   # the whole project
+sdc-build-wp verify functions.php --json
+```
+
+Returns watch mode's result when it is running in this checkout (waiting for it, `--timeout` seconds at most), and runs `check` on the files otherwise, including when watch is paused, times out or runs in another checkout. `source` says which answered. Exit `0` passed, `1` failed.
+
 ## Check
 
 ```sh
 sdc-build-wp check                              # the whole project
 sdc-build-wp check functions.php _src/scripts/main.js
 sdc-build-wp check --json
+sdc-build-wp check --fix functions.php            # format and lint-fix, then check
 ```
 
-`check` reports style, script, PHP, HTML and WordPress metadata problems without rewriting sources or writing `dist/` (it does refresh the generated `_theme.scss`). With files, it also compiles the entries that import them.
+`check` reports style, script, PHP, HTML and WordPress metadata problems without rewriting sources (unless `--fix`) or writing `dist/` (it does refresh the generated `_theme.scss`). With files, it also compiles the entries that import them.
 
 ```json
 { "success": false, "version": "5.15.0", "durationMs": 120, "components": ["style", "scripts", "blocks", "php", "html"], "unchecked": null, "problems": [{ "component": "php", "severity": "error", "file": "functions.php", "line": 12, "column": null, "rule": "php-syntax", "message": "syntax error, unexpected end of file" }], "errors": [], "warnings": [] }
@@ -16,7 +26,8 @@ sdc-build-wp check --json
 
 - Errors exit `1`. Formatting and other warnings exit `0` unless `--ci` is added.
 - `unchecked` lists requested files that nothing checks.
-- Block scripts are only checked for syntax; a build runs the full webpack compile.
+- `--fix` rewrites only the files named, and lists those it changed in `changed`.
+- Block scripts are checked for syntax and relative imports. Package imports and the full webpack compile are left to a build.
 - `--builds` and `--skip-validation` work as they do for builds.
 
 ## Watch status
@@ -32,10 +43,10 @@ sdc-build-wp status --wait --timeout 120
 | Exit | Meaning |
 | --- | --- |
 | `0` | The last build succeeded |
-| `1` | It has errors; `problems` lists them |
+| `1` | It has errors, listed in `problems`, or PHP errors in `runtime` |
 | `2` | No result: watch mode is stopped or paused, still building, or the wait timed out |
 
-`--wait` returns once watch mode is idle and no source file has changed for a second. It waits 60 seconds by default. `changed` lists sources the build rewrote in the last few seconds; read them again before editing.
+`--wait` returns once watch mode is idle and no source file has changed for a second. It waits 60 seconds by default. `runtime` holds up to 20 PHP fatal errors, warnings and notices logged since the last build (load the page first; needs the `errors` component and `errorLogPath`). Fatal and parse errors exit `1`. `changed` lists sources the build rewrote in the last few seconds; read them again before editing.
 
 ## Agent skill
 
