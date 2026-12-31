@@ -22,7 +22,7 @@ While watch is enabled, use the following keyboard commands to control the build
 ```sh
 [r]     Restart build process
 [c]     Clear cache and restart
-[p]     Pause/Resume watching
+[p]     Pause/Resume watching (resuming rebuilds)
 [n]     New component
 [i]     Show build information (components, URLs, and commands)
 [f]     Toggle filter

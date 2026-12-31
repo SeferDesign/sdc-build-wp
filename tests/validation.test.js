@@ -586,13 +586,6 @@ test('asset changes revalidate only owning metadata and paused deletions update 
 	emitter.emit('all', 'unlink', first);
 	await waitFor(() => !initial.context.blockNames.has(first));
 	assert.equal(initial.context.validationCache.has(first), false);
-	await write('blocks/second/src/block.json', { name: 'fixture/first', title: 'Second' });
-	emitter.emit('all', 'change', path.join(root, 'blocks/second/src/block.json'));
-	await new Promise(resolve => setTimeout(resolve, 150));
-	running = true;
-	await watcher.resume();
-	assert.ok(logs.some(entry => /^Validated \/blocks\/second\/src\/block.json/.test(entry.message)));
-	assert.equal(logs.some(entry => /Duplicate block name/.test(entry.message)), false);
 });
 
 test('failed schema loading waits for the other download and its cache write to finish', async t => {

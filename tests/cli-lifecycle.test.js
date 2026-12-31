@@ -131,6 +131,30 @@ process.exit(0);
 	assert.match(output, /SHOWINFO/);
 });
 
+test('resuming builds what was saved while paused', async t => {
+	const root = await plainProject(t);
+	await fs.mkdir(path.join(root, '_src/style'), { recursive: true });
+	await fs.writeFile(path.join(root, '_src/style/main.scss'), 'a { inline-size: 1px; }\n');
+	const { code, output } = await runScript(root, `
+const { promises: fs } = await import('node:fs');
+const { build } = await import(${JSON.stringify(new URL('../lib/build.js', import.meta.url).href)});
+await init();
+project.argv.watch = true;
+Object.defineProperty(process.stdin, 'isTTY', { value: false, configurable: true });
+await build(true);
+Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
+keypressListen();
+await tui.commandHandler('p', {});
+await fs.writeFile('_src/style/main.scss', 'a { inline-size: 7px; }\\n');
+await new Promise(resolve => setTimeout(resolve, 500));
+await tui.commandHandler('p', {});
+console.log('RESULT ' + await fs.readFile('dist/style/main.min.css', 'utf8'));
+process.exit(0);
+`);
+	assert.equal(code, 0, output);
+	assert.match(output, /RESULT a\{inline-size:7px\}/);
+});
+
 test('unhandled rejections are logged and fail one-shot runs', async t => {
 	const root = await plainProject(t);
 	const { code, output } = await runScript(root, `
