@@ -9,7 +9,6 @@ Whenever a new watch command is added, be sure to add it to `docs/watch.md`, the
 ## Code Standards
 
 - All JavaScript and TypeScript code should adhere to the formatting rules specified in `eslint.config.js` whenever possible.
-- Comments are useful and welcome, but aim for clear and concise code over heavily-commented code. Use meaningful variable and function names to enhance readability.
 
 ## General
 

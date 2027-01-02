@@ -18,7 +18,7 @@ sdc-build-wp doctor                            # diagnose the local setup
 sdc-build-wp --help
 ```
 
-Requires Node 24 or newer. PHP formatting needs PHP 7.4+ on your `PATH`.
+Requires Node 24 or newer. PHP formatting needs PHP 8.2+ on your `PATH`.
 
 ## Components
 
