@@ -90,3 +90,9 @@ test('custom version and help options do not trigger the yargs reserved-word war
 		}
 	}
 });
+
+test('entries that would overwrite each other are rejected', () => {
+	assert.equal(validateConfig({ entries: { 'style/main': ['/a/main.scss', '/a/other.scss'] } }), false);
+	assert.equal(validateConfig({ entries: { one: ['/a/view.js'], two: ['/b/view.ts'] } }), false);
+	assert.equal(validateConfig({ entries: { main: ['/a/main.scss', '/a/main.js'], again: ['a/main.js'] } }), true);
+});

@@ -10,6 +10,8 @@ node ~/sites/sdc/sdc-build-wp/index.js --watch
 sdc-build-wp-local --watch
 ```
 
+`vendor/` is not committed: run `composer install` in this checkout for PHP formatting.
+
 ## Tests
 
 ```sh

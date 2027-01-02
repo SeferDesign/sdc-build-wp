@@ -7,7 +7,6 @@ on:
       - "v*"
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:
@@ -20,7 +19,7 @@ jobs:
         with:
           node-version-file: '.node-version'
       - run: npm ci
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.2'
           tools: composer
@@ -35,38 +34,16 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Get previous tag
-        id: previous-tag
-        run: |
-          PREVIOUS_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
-          echo "previous-tag=$PREVIOUS_TAG" >> $GITHUB_OUTPUT
-      - name: Generate commit list
-        id: commit-list
-        run: |
-          if [ -n "${{ steps.previous-tag.outputs.previous-tag }}" ]; then
-            COMMITS=$(git log --oneline ${{ steps.previous-tag.outputs.previous-tag }}..HEAD --pretty=format:"* %h %s")
-            {
-              echo 'release-body<<EOF'
-              echo '## Commits'
-              echo ''
-              echo "$COMMITS"
-              echo 'EOF'
-            } >> $GITHUB_OUTPUT
-          else
-            echo "release-body=" >> $GITHUB_OUTPUT
-          fi
-      - uses: softprops/action-gh-release@v3
+      - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           generate_release_notes: true
-          body: ${{ steps.commit-list.outputs.release-body }}
 
   publish:
     needs: tagged-release
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -74,7 +51,14 @@ jobs:
           node-version-file: '.node-version'
           registry-url: 'https://registry.npmjs.org'
       - name: Update npm
-        run: npm install -g npm@latest
-      - run: npm ci
+        run: npm install -g npm@12
+      - run: npm ci --ignore-scripts
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.2'
+          tools: composer
+          coverage: none
+      - run: composer install --no-dev --no-interaction --prefer-dist --no-progress
+      - run: test -x vendor/bin/php-cs-fixer
       - run: npm run build --if-present
       - run: npm publish

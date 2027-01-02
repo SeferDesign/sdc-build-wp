@@ -10,7 +10,7 @@ In watch mode, saving `config.json` reloads it and restarts the build. An invali
 
 | Setting | Purpose |
 | --- | --- |
-| `entries` | Explicit style/script entry points, e.g. `{ "style/main": ["/_src/style/main.scss"] }`. Without it, files directly inside the style and scripts source folders are used. |
+| `entries` | Explicit style/script entry points, e.g. `{ "style/main": ["/_src/style/main.scss"] }`. Each output needs one source: a style entry takes one `.scss` file, and script files need distinct names. Without it, files directly inside the style and scripts source folders are used. |
 | `paths.dist`, `paths.src.*` | Output folder (default `dist`) and source folders (`_src`, `style`, `scripts`, `images`, `fonts`). |
 | `styleGlobPath`, `sassGlobPath`, `scriptsGlobPath`, `phpGlobPath`, `htmlGlobPath` | Override which files each component lints, formats or watches. |
 | `imagesPath`, `fontsPath` | Image and font source directories outside the default location. |
